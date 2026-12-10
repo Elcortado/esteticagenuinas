@@ -152,13 +152,42 @@
   const closeAssistant = () => { assistant?.classList.remove("open"); assistant?.setAttribute("aria-hidden", "true"); assistantTrigger?.setAttribute("aria-expanded", "false"); };
   assistantTrigger?.addEventListener("click", () => { const open = assistant.classList.toggle("open"); assistant.setAttribute("aria-hidden", String(!open)); assistantTrigger.setAttribute("aria-expanded", String(open)); });
   $("#assistant-close")?.addEventListener("click", closeAssistant);
+  const mapUrl = "https://www.google.com/maps/search/?api=1&query=Est%C3%A9tica+Genuinas%2C+Chubut+401%2C+H3700+S%C3%A1enz+Pe%C3%B1a%2C+Chaco&query_place_id=ChIJt549wHstQZQR-G1ldfZfNtQ";
+  const sectionLink = (id) => `${isTreatmentsPage ? "index.html" : ""}#${id}`;
   const assistantAnswers = {
-    tratamientos: "Podés conocer los seis tratamientos publicados en la sección Tratamientos. La indicación y los detalles se consultan con el equipo.",
-    turnos: "Completá el formulario de solicitud y revisá la vista previa. Luego podés continuar por WhatsApp; la disponibilidad queda sujeta a confirmación.",
-    contacto: SITE_CONFIG.whatsapp ? `Podés escribir al ${SITE_CONFIG.whatsappDisplay || SITE_CONFIG.whatsapp}.` : "El número de WhatsApp y la ubicación todavía no fueron confirmados. Usá el formulario para dejar preparada tu consulta.",
-    cuidados: "Estética Genuinas ofrece acompañamiento para rutinas de cuidado domiciliario. Las recomendaciones deben definirse de forma personalizada.",
+    tratamientos: `Podés conocer las propuestas de cuidado facial, corporal y bienestar de Estética Genuinas. <a class="assistant-link" href="${isTreatmentsPage ? "#treatment-grid" : "tratamientos.html"}">Ver tratamientos <span aria-hidden="true">↗</span></a>`,
+    turnos: `Completá el formulario de solicitud y revisá la vista previa. Atendemos de lunes a viernes de 09:00 a 18:00 y sábados de 09:00 a 13:00. <a class="assistant-link" href="${sectionLink("turnos")}">Solicitar un turno <span aria-hidden="true">↗</span></a>`,
+    ubicacion: `Estamos en ${SITE_CONFIG.address}. ${SITE_CONFIG.hours}. <a class="assistant-link" href="${sectionLink("contacto")}">Ver contacto y mapa <span aria-hidden="true">↗</span></a> <a class="assistant-link" href="${mapUrl}" target="_blank" rel="noopener">Abrir Google Maps <span aria-hidden="true">↗</span></a>`,
+    contacto: SITE_CONFIG.whatsapp ? `Podés escribir al ${SITE_CONFIG.whatsappDisplay || SITE_CONFIG.whatsapp}. <a class="assistant-link" href="${whatsappUrl("Hola, quisiera hacer una consulta a Estética Genuinas.")}" target="_blank" rel="noopener">Abrir WhatsApp <span aria-hidden="true">↗</span></a>` : "Usá el formulario de contacto para dejar preparada tu consulta.",
+    cuidados: `Estética Genuinas ofrece acompañamiento para rutinas de cuidado domiciliario. Las recomendaciones deben definirse de forma personalizada. <a class="assistant-link" href="${sectionLink("preguntas")}">Ver preguntas frecuentes <span aria-hidden="true">↗</span></a>`,
+    fallback: `No encontré una respuesta para esa consulta. El equipo puede ayudarte directamente por WhatsApp. <a class="assistant-link" href="${whatsappUrl("Hola, necesito ayuda con una consulta en Estética Genuinas.")}" target="_blank" rel="noopener">Escribir por WhatsApp <span aria-hidden="true">↗</span></a>`,
   };
-  $$("[data-question]").forEach((button) => button.addEventListener("click", () => { const response = $("#assistant-response"); response.textContent = assistantAnswers[button.dataset.question]; }));
+  const assistantTopics = [
+    ["turnos", ["turno", "reserva", "reservar", "cita", "horario", "disponibilidad", "sábado", "sabado"]],
+    ["ubicacion", ["dónde", "donde", "dirección", "direccion", "mapa", "ubicación", "ubicacion", "lugar", "chubut", "sáenz", "saenz"]],
+    ["tratamientos", ["tratamiento", "limpieza", "facial", "pestaña", "pestañas", "cejas", "depilación", "depilacion", "manos", "pies"]],
+    ["cuidados", ["cuidado", "rutina", "piel", "domiciliario", "casa"]],
+    ["contacto", ["whatsapp", "contacto", "mensaje", "teléfono", "telefono", "número", "numero"]],
+  ];
+  const answerKeyFor = (question) => {
+    const normalized = String(question || "").toLowerCase();
+    return assistantTopics.find(([, terms]) => terms.some((term) => normalized.includes(term)))?.[0] || "fallback";
+  };
+  const renderAssistantAnswer = (key) => {
+    const response = $("#assistant-response");
+    if (response) {
+      response.innerHTML = assistantAnswers[key] || assistantAnswers.fallback;
+      response.classList.add("has-answer");
+      window.requestAnimationFrame(() => response.scrollIntoView({ behavior: "smooth", block: "nearest" }));
+    }
+  };
+  $$("[data-question]").forEach((button) => button.addEventListener("click", () => renderAssistantAnswer(button.dataset.question)));
+  $("#assistant-question-form")?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const input = $("#assistant-question-input");
+    renderAssistantAnswer(answerKeyFor(input?.value));
+    if (input) input.value = "";
+  });
 
   const contactValues = { whatsapp: SITE_CONFIG.whatsappDisplay || SITE_CONFIG.whatsapp || "A configurar", address: SITE_CONFIG.address || "A confirmar", hours: SITE_CONFIG.hours || "Consultar disponibilidad" };
   $$('[data-contact]').forEach((element) => { element.textContent = contactValues[element.dataset.contact] || element.textContent; });

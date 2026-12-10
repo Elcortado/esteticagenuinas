@@ -191,6 +191,14 @@
 
   const contactValues = { whatsapp: SITE_CONFIG.whatsappDisplay || SITE_CONFIG.whatsapp || "A configurar", address: SITE_CONFIG.address || "A confirmar", hours: SITE_CONFIG.hours || "Consultar disponibilidad" };
   $$('[data-contact]').forEach((element) => { element.textContent = contactValues[element.dataset.contact] || element.textContent; });
+  $$('[data-social-link]').forEach((link) => {
+    const socialUrl = SITE_CONFIG[link.dataset.socialLink];
+    if (socialUrl) {
+      link.href = socialUrl;
+      link.target = "_blank";
+      link.rel = "noopener";
+    }
+  });
   const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add("is-visible"); observer.unobserve(entry.target); } }), { threshold: .1 });
   $$(".reveal").forEach((element) => observer.observe(element));
 })();

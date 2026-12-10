@@ -10,13 +10,14 @@ const SITE_CONFIG = {
   description:
     "Un espacio de atención personalizada para acompañarte en el cuidado integral de la piel, con tratamientos pensados para vos.",
   phone: "",
-  whatsapp: "",
+  whatsapp: "5493644734226",
+  whatsappDisplay: "3644734226",
   email: "",
-  address: "",
-  city: "",
+  address: "Chubut 401, H3700 Sáenz Peña, Chaco",
+  city: "Sáenz Peña, Chaco",
   instagram: "",
   facebook: "",
-  hours: "Consultar disponibilidad",
+  hours: "Lunes a viernes de 09:00 a 18:00 · Sábados de 09:00 a 13:00",
   heroVideo: "assets/image_20261209_221452.mp4",
   logoImage: "assets/logo-realista.png",
 };
@@ -31,6 +32,8 @@ const TREATMENTS = [
       "Tratamiento orientado a la reducción progresiva y duradera del vello mediante tecnología láser. También contribuye a mejorar la textura y apariencia de la piel.",
     icon: "laser",
     tone: "rose",
+    image: "https://images.unsplash.com/photo-1700760933574-9f0f4ea9aa3b?auto=format&fit=crop&w=900&q=82",
+    imageAlt: "Tratamiento de depilación láser sobre la pierna",
     audience: "Consultá con el equipo para conocer si es adecuado para vos.",
   },
   {
@@ -43,6 +46,8 @@ const TREATMENTS = [
     details: ["Extracción de puntos negros", "Alta frecuencia facial", "Cuidado para pieles sensibles e irritadas", "Complementos para acné y seborrea"],
     icon: "sparkles",
     tone: "peach",
+    image: "https://images.unsplash.com/photo-1761718210089-ba3bb5ccb54f?auto=format&fit=crop&w=900&q=82",
+    imageAlt: "Persona recibiendo una limpieza facial",
     audience: "Para quienes buscan una piel más limpia, luminosa y equilibrada.",
   },
   {
@@ -54,6 +59,8 @@ const TREATMENTS = [
       "Procedimiento de exfoliación facial que elimina células muertas y vello superficial, favoreciendo una piel más suave, uniforme y luminosa.",
     icon: "feather",
     tone: "lilac",
+    image: "https://images.unsplash.com/photo-1696671296367-1549e8236fe4?auto=format&fit=crop&w=900&q=82",
+    imageAlt: "Cuidado facial sobre la piel",
     audience: "Consultá para evaluar las necesidades actuales de tu piel.",
   },
   {
@@ -66,6 +73,8 @@ const TREATMENTS = [
       "Tratamiento mediante micropunciones que estimulan los procesos naturales de regeneración cutánea y producción de colágeno y elastina, favoreciendo la mejora de la textura y apariencia de la piel.",
     icon: "renew",
     tone: "sand",
+    image: "https://images.unsplash.com/photo-1761819920857-7edc5e808fd3?auto=format&fit=crop&w=900&q=82",
+    imageAlt: "Procedimiento de microneedling facial",
     audience: "La indicación y el abordaje se definen con asesoramiento profesional.",
   },
   {
@@ -77,6 +86,8 @@ const TREATMENTS = [
       "Tratamiento orientado al cuidado del cuero cabelludo y fortalecimiento capilar. Busca mejorar la oxigenación, estimular el cuero cabelludo y contribuir al cuidado del cabello.",
     icon: "leaf",
     tone: "mint",
+    image: "https://images.unsplash.com/photo-1754272465517-40a81b4b9f13?auto=format&fit=crop&w=900&q=82",
+    imageAlt: "Productos y cuidado capilar",
     audience: "Consultá para conocer el acompañamiento indicado para tu caso.",
   },
   {
@@ -89,6 +100,8 @@ const TREATMENTS = [
     details: ["Recomendaciones de productos", "Rutinas adaptadas a cada tipo de piel", "Acompañamiento para mantener y potenciar resultados"],
     icon: "home",
     tone: "cream",
+    image: "https://images.unsplash.com/photo-1773565744218-d8d11de58362?auto=format&fit=crop&w=900&q=82",
+    imageAlt: "Productos para una rutina de cuidado de la piel",
     audience: "Para quienes quieren sostener sus cuidados entre sesiones.",
   },
 ];

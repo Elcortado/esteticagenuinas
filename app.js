@@ -1,11 +1,32 @@
 (() => {
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+  const isTreatmentsPage = document.body.dataset.page === "tratamientos";
   const dateInput = $("#booking-date");
+  const bookingTime = $("#booking-time");
+  const bookingHoursNote = $("#booking-hours-note");
 
   const today = new Date();
-  if (dateInput) dateInput.min = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+  if (dateInput) {
+    dateInput.min = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().split("T")[0];
+    dateInput.addEventListener("change", updateBookingAvailability);
+  }
   $("#current-year")?.replaceChildren(String(today.getFullYear()));
+
+  function updateBookingAvailability() {
+    if (!dateInput || !bookingTime) return;
+    const selectedDate = dateInput.value;
+    const day = selectedDate ? new Date(`${selectedDate}T12:00:00`).getDay() : null;
+    const isSaturday = day === 6;
+    const isSunday = day === 0;
+    const afternoonOption = $("option[value='13:00 a 18:00']", bookingTime);
+    if (afternoonOption) afternoonOption.disabled = isSaturday;
+    if (isSaturday && bookingTime.value === afternoonOption?.value) bookingTime.value = "";
+    dateInput.setCustomValidity(isSunday ? "El estudio atiende de lunes a sábado." : "");
+    if (bookingHoursNote) bookingHoursNote.textContent = isSunday ? "Elegí una fecha de lunes a sábado." : isSaturday ? "Sábado: 09:00 a 13:00." : "Lunes a viernes: 09:00 a 18:00 · sábados: 09:00 a 13:00";
+  }
+
+  updateBookingAvailability();
 
   function treatmentMessage(treatmentName = "un tratamiento") {
     return `Hola, quisiera consultar por ${treatmentName} en Estética Genuinas.`;
@@ -54,14 +75,13 @@
     const filtered = category === "Todos" ? TREATMENTS : TREATMENTS.filter((treatment) => treatment.category === category);
     treatmentGrid.innerHTML = filtered.map((treatment) => `
       <article class="treatment-card reveal is-visible">
-        <div class="treatment-visual ${treatment.tone}"><span class="treatment-icon">${iconFor(treatment.icon)}</span></div>
+        <div class="treatment-visual ${treatment.tone}"><img class="treatment-image" src="${treatment.image}" alt="${treatment.imageAlt}" loading="lazy" /><span class="treatment-image-overlay" aria-hidden="true"></span><span class="treatment-icon">${iconFor(treatment.icon)}</span></div>
         <span class="treatment-tag">${treatment.eyebrow}</span>
         <h3>${treatment.name}${treatment.subname ? `<small>${treatment.subname}</small>` : ""}</h3>
         <p>${treatment.description}</p>
         ${treatment.details ? `<ul class="treatment-details">${treatment.details.map((detail) => `<li>${detail}</li>`).join("")}</ul>` : ""}
-        <div class="treatment-footer"><span class="treatment-audience">${treatment.audience}</span><button class="treatment-cta" data-treatment="${treatment.name}">Consultar <span aria-hidden="true">↗</span></button></div>
+        <div class="treatment-footer"><span class="treatment-audience">${treatment.audience}</span>${isTreatmentsPage ? `<a class="treatment-cta" href="index.html?category=${encodeURIComponent(treatment.category)}&treatment=${encodeURIComponent(treatment.name)}#turnos">Reservar <span aria-hidden="true">↗</span></a>` : `<a class="treatment-cta" href="tratamientos.html#treatment-grid">Consultar <span aria-hidden="true">↗</span></a>`}</div>
       </article>`).join("");
-    $$('[data-treatment]', treatmentGrid).forEach((button) => button.addEventListener("click", () => openWhatsApp(treatmentMessage(button.dataset.treatment))));
   }
 
   if (filterRow) {
@@ -88,13 +108,18 @@
   const bookingTreatment = $("#booking-treatment");
   if (bookingCategory && bookingTreatment) {
     bookingCategory.innerHTML += CATEGORIES.filter((category) => category !== "Todos").map((category) => `<option value="${category}">${category}</option>`).join("");
-    const updateTreatmentOptions = () => {
+    const params = new URLSearchParams(window.location.search);
+    const initialCategory = params.get("category");
+    const initialTreatment = params.get("treatment");
+    const updateTreatmentOptions = (selectedTreatment = "") => {
       const category = bookingCategory.value;
       const options = TREATMENTS.filter((treatment) => !category || treatment.category === category);
       bookingTreatment.innerHTML = `<option value="">Elegí un tratamiento</option>${options.map((treatment) => `<option>${treatment.name}</option>`).join("")}`;
+      if (selectedTreatment && options.some((treatment) => treatment.name === selectedTreatment)) bookingTreatment.value = selectedTreatment;
     };
     bookingCategory.addEventListener("change", updateTreatmentOptions);
-    updateTreatmentOptions();
+    if (initialCategory && CATEGORIES.includes(initialCategory)) bookingCategory.value = initialCategory;
+    updateTreatmentOptions(initialTreatment || "");
   }
 
   function formValues(form) { return Object.fromEntries(new FormData(form).entries()); }
@@ -130,12 +155,12 @@
   const assistantAnswers = {
     tratamientos: "Podés conocer los seis tratamientos publicados en la sección Tratamientos. La indicación y los detalles se consultan con el equipo.",
     turnos: "Completá el formulario de solicitud y revisá la vista previa. Luego podés continuar por WhatsApp; la disponibilidad queda sujeta a confirmación.",
-    contacto: SITE_CONFIG.whatsapp ? `Podés escribir al ${SITE_CONFIG.whatsapp}.` : "El número de WhatsApp y la ubicación todavía no fueron confirmados. Usá el formulario para dejar preparada tu consulta.",
+    contacto: SITE_CONFIG.whatsapp ? `Podés escribir al ${SITE_CONFIG.whatsappDisplay || SITE_CONFIG.whatsapp}.` : "El número de WhatsApp y la ubicación todavía no fueron confirmados. Usá el formulario para dejar preparada tu consulta.",
     cuidados: "Estética Genuinas ofrece acompañamiento para rutinas de cuidado domiciliario. Las recomendaciones deben definirse de forma personalizada.",
   };
   $$("[data-question]").forEach((button) => button.addEventListener("click", () => { const response = $("#assistant-response"); response.textContent = assistantAnswers[button.dataset.question]; }));
 
-  const contactValues = { whatsapp: SITE_CONFIG.whatsapp || "A configurar", address: SITE_CONFIG.address || "A confirmar", hours: SITE_CONFIG.hours || "Consultar disponibilidad" };
+  const contactValues = { whatsapp: SITE_CONFIG.whatsappDisplay || SITE_CONFIG.whatsapp || "A configurar", address: SITE_CONFIG.address || "A confirmar", hours: SITE_CONFIG.hours || "Consultar disponibilidad" };
   $$('[data-contact]').forEach((element) => { element.textContent = contactValues[element.dataset.contact] || element.textContent; });
   const observer = new IntersectionObserver((entries) => entries.forEach((entry) => { if (entry.isIntersecting) { entry.target.classList.add("is-visible"); observer.unobserve(entry.target); } }), { threshold: .1 });
   $$(".reveal").forEach((element) => observer.observe(element));
